@@ -1,4 +1,5 @@
 // 路径计算和偏差判定
+import { clampCoordinate } from '../utils/validators.js';
 
 export function updatePosition(currentPos, direction, distance) {
   const { x, y } = currentPos;

@@ -106,12 +106,18 @@ export default function SettingsPanel({ onClose }) {
                   <label>Thinking预算（可选）</label>
                   <input
                     type="text"
-                    placeholder="留空/数字(-1到32000)/模式(low/medium/high/xhigh)"
+                    placeholder={
+                      partyAConfig.apiType === 'anthropic'
+                        ? "留空/数字(1-10000)/模式(low/medium/high)"
+                        : "留空/数字(-1到32000)/模式(low/medium/high/xhigh)"
+                    }
                     value={partyAConfig.thinkingBudget || ''}
                     onChange={(e) => setPartyAConfig({ ...partyAConfig, thinkingBudget: e.target.value })}
                   />
                   <small className="form-hint">
-                    Extended thinking预算：数字(-1到32000)或模式(low/medium/high/xhigh)
+                    {partyAConfig.apiType === 'anthropic'
+                      ? "Anthropic: 数字(1-10000)或模式(low/medium/high)"
+                      : "OpenAI: 数字(-1到32000)或模式(low/medium/high/xhigh)"}
                   </small>
                 </div>
               </section>
@@ -164,12 +170,18 @@ export default function SettingsPanel({ onClose }) {
                   <label>Thinking预算（可选）</label>
                   <input
                     type="text"
-                    placeholder="留空/数字(-1到32000)/模式(low/medium/high/xhigh)"
+                    placeholder={
+                      partyBConfig.apiType === 'anthropic'
+                        ? "留空/数字(1-10000)/模式(low/medium/high)"
+                        : "留空/数字(-1到32000)/模式(low/medium/high/xhigh)"
+                    }
                     value={partyBConfig.thinkingBudget || ''}
                     onChange={(e) => setPartyBConfig({ ...partyBConfig, thinkingBudget: e.target.value })}
                   />
                   <small className="form-hint">
-                    Extended thinking预算：数字(-1到32000)或模式(low/medium/high/xhigh)
+                    {partyBConfig.apiType === 'anthropic'
+                      ? "Anthropic: 数字(1-10000)或模式(low/medium/high)"
+                      : "OpenAI: 数字(-1到32000)或模式(low/medium/high/xhigh)"}
                   </small>
                 </div>
               </section>

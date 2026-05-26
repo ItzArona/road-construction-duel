@@ -69,6 +69,11 @@ export function useRoadBuilder() {
     let partyAPos = { x: 0, y: 0 };
     let partyBPos = { x: 0, y: 0 };
 
+    // 累积路径用于保存历史
+    const partyAPathAccumulator = [{ x: 0, y: 0 }];
+    const partyBPathAccumulator = [{ x: 0, y: 0 }];
+    const messagesAccumulator = [];
+
     const executeMove = async (party, currentPos, history, stepCount) => {
       const config = party === 'A' ? partyAConfig : partyBConfig;
 
@@ -107,18 +112,20 @@ export function useRoadBuilder() {
         const newPos = updatePosition(currentPos, command.direction, command.distance);
 
         // 添加消息
+        const messagePayload = {
+          party,
+          type: 'move',
+          command,
+          thinking,
+          rawContent,
+          position: newPos,
+          timestamp: Date.now()
+        };
         dispatch({
           type: 'ADD_MESSAGE',
-          payload: {
-            party,
-            type: 'move',
-            command,
-            thinking,
-            rawContent,
-            position: newPos,
-            timestamp: Date.now()
-          }
+          payload: messagePayload
         });
+        messagesAccumulator.push(messagePayload);
 
         // 更新路径
         dispatch({
@@ -126,19 +133,28 @@ export function useRoadBuilder() {
           payload: { party, position: newPos }
         });
 
+        // 同时更新累积器用于历史保存
+        if (party === 'A') {
+          partyAPathAccumulator.push(newPos);
+        } else {
+          partyBPathAccumulator.push(newPos);
+        }
+
         return { command, newPos, thinking, rawContent };
       } catch (error) {
         console.error(`${party}方移动失败:`, error);
 
+        const errorPayload = {
+          party,
+          type: 'error',
+          content: error.message,
+          timestamp: Date.now()
+        };
         dispatch({
           type: 'ADD_MESSAGE',
-          payload: {
-            party,
-            type: 'error',
-            content: error.message,
-            timestamp: Date.now()
-          }
+          payload: errorPayload
         });
+        messagesAccumulator.push(errorPayload);
 
         return null;
       }
@@ -172,6 +188,8 @@ export function useRoadBuilder() {
               type: 'UPDATE_PATH',
               payload: { party: 'A', position: partyAPos, replace: true }
             });
+            // 更新累积器
+            partyAPathAccumulator[partyAPathAccumulator.length - 1] = { ...partyAPos };
           }
         }
 
@@ -186,6 +204,8 @@ export function useRoadBuilder() {
               type: 'UPDATE_PATH',
               payload: { party: 'B', position: partyBPos, replace: true }
             });
+            // 更新累积器
+            partyBPathAccumulator[partyBPathAccumulator.length - 1] = { ...partyBPos };
           }
         }
       }
@@ -215,25 +235,30 @@ export function useRoadBuilder() {
           const collisionMessageB = generateCollisionMessage('B', partyBPos, partyAPos, 'A');
 
           // 添加碰撞提醒到消息历史
-          dispatch({
-            type: 'ADD_MESSAGE',
-            payload: {
-              party: 'A',
-              type: 'collision',
-              content: collisionMessageA,
-              timestamp: Date.now()
-            }
-          });
+          const collisionPayloadA = {
+            party: 'A',
+            type: 'collision',
+            content: collisionMessageA,
+            timestamp: Date.now()
+          };
+          const collisionPayloadB = {
+            party: 'B',
+            type: 'collision',
+            content: collisionMessageB,
+            timestamp: Date.now()
+          };
 
           dispatch({
             type: 'ADD_MESSAGE',
-            payload: {
-              party: 'B',
-              type: 'collision',
-              content: collisionMessageB,
-              timestamp: Date.now()
-            }
+            payload: collisionPayloadA
           });
+          messagesAccumulator.push(collisionPayloadA);
+
+          dispatch({
+            type: 'ADD_MESSAGE',
+            payload: collisionPayloadB
+          });
+          messagesAccumulator.push(collisionPayloadB);
 
           // 将碰撞信息添加到对话历史（让模型知道）
           partyAHistory.push({
@@ -271,23 +296,22 @@ export function useRoadBuilder() {
       }
     });
 
-    // 自动保存历史记录
+    // 自动保存历史记录（使用正确的格式）
     const record = {
-      timestamp: Date.now(),
-      mode: currentMode,
-      maxSteps: currentMaxSteps,
+      mode,
       projectType,
-      paths: {
-        A: state.paths.A,
-        B: state.paths.B
-      },
-      messages: state.messages,
+      maxSteps,
+      messages: messagesAccumulator,
+      partyAPath: partyAPathAccumulator,
+      partyBPath: partyBPathAccumulator,
       result: {
         deviation,
         winner,
         partyAEndPos: partyAPos,
         partyBEndPos: partyBPos
-      }
+      },
+      partyAConfig,
+      partyBConfig
     };
     saveHistory(record);
   };

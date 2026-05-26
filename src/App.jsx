@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { useRoadBuilder } from './hooks/useRoadBuilder';
-import { saveHistory } from './services/historyService';
 import ChatPanel from './components/ChatPanel';
 import PathCanvas from './components/PathCanvas';
 import SettingsPanel from './components/SettingsPanel';
@@ -38,21 +37,7 @@ function AppContent() {
   };
 
   const handleReset = () => {
-    // 保存历史记录
-    if (state.result) {
-      saveHistory({
-        mode: state.mode,
-        projectType: state.projectType,
-        maxSteps: state.maxSteps,
-        messages: state.messages,
-        partyAPath: state.partyAPath,
-        partyBPath: state.partyBPath,
-        result: state.result,
-        partyAConfig: state.partyAConfig,
-        partyBConfig: state.partyBConfig
-      });
-    }
-
+    // 历史记录已在会话完成时自动保存，这里只需重置状态
     dispatch({ type: 'RESET' });
   };
 
