@@ -8,6 +8,7 @@ import SettingsPanel from './components/SettingsPanel';
 import ResultPanel from './components/ResultPanel';
 import HistoryPanel from './components/HistoryPanel';
 import HistoryDetailPanel from './components/HistoryDetailPanel';
+import ErrorBoundary from './components/ErrorBoundary';
 import './styles/global.css';
 import './App.css';
 
@@ -129,8 +130,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <AppProvider>
-      <AppContent />
-    </AppProvider>
+    <ErrorBoundary>
+      <AppProvider>
+        <AppContent />
+      </AppProvider>
+    </ErrorBoundary>
   );
 }

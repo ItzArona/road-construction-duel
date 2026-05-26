@@ -120,18 +120,26 @@ async function callOpenAIFormat(config, messages, onChunk) {
     }
   }
 
-  const response = await fetch(`${config.baseURL}/v1/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${config.apiKey}`
-    },
-    body: JSON.stringify(requestBody)
-  });
+  // 创建超时控制器
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 60000); // 60秒超时
 
-  if (!response.ok) {
-    throw new Error(`API 请求失败: ${response.status} ${response.statusText}`);
-  }
+  try {
+    const response = await fetch(`${config.baseURL}/v1/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${config.apiKey}`
+      },
+      body: JSON.stringify(requestBody),
+      signal: controller.signal
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      throw new Error(`API 请求失败: ${response.status} ${response.statusText}`);
+    }
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -176,6 +184,12 @@ async function callOpenAIFormat(config, messages, onChunk) {
   }
 
   return { content: fullContent, reasoning: fullReasoning };
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new Error('API 请求超时（60秒）');
+    }
+    throw error;
+  }
 }
 
 // Anthropic 格式调用
@@ -208,19 +222,27 @@ async function callAnthropicFormat(config, messages, onChunk) {
     }
   }
 
-  const response = await fetch(`${config.baseURL}/v1/messages`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': config.apiKey,
-      'anthropic-version': '2023-06-01'
-    },
-    body: JSON.stringify(requestBody)
-  });
+  // 创建超时控制器
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 60000); // 60秒超时
 
-  if (!response.ok) {
-    throw new Error(`API 请求失败: ${response.status} ${response.statusText}`);
-  }
+  try {
+    const response = await fetch(`${config.baseURL}/v1/messages`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': config.apiKey,
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify(requestBody),
+      signal: controller.signal
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      throw new Error(`API 请求失败: ${response.status} ${response.statusText}`);
+    }
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -257,6 +279,12 @@ async function callAnthropicFormat(config, messages, onChunk) {
   }
 
   return fullContent;
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new Error('API 请求超时（60秒）');
+    }
+    throw error;
+  }
 }
 
 // 主调用函数
