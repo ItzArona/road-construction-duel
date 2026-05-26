@@ -1,0 +1,156 @@
+.message {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--blueprint-line);
+  background: var(--blueprint-paper);
+  animation: slideIn 0.3s ease;
+  position: relative;
+}
+
+.message::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--blueprint-line);
+}
+
+.message.party-a::before {
+  background: var(--blueprint-highlight);
+}
+
+.message.party-b::before {
+  background: var(--blueprint-success);
+}
+
+.message.collision {
+  border-color: var(--blueprint-accent);
+  background: rgba(255, 167, 38, 0.15);
+  animation: slideIn 0.3s ease, pulse 1s ease-in-out;
+}
+
+.message.collision::before {
+  background: var(--blueprint-accent);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 167, 38, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(255, 167, 38, 0);
+  }
+}
+
+.message-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-display);
+}
+
+.party-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.message.party-a .party-label {
+  color: var(--blueprint-highlight);
+}
+
+.message.party-b .party-label {
+  color: var(--blueprint-success);
+}
+
+.move-badge, .error-badge, .collision-badge {
+  font-size: 0.7rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid;
+  letter-spacing: 0.5px;
+}
+
+.move-badge {
+  color: var(--blueprint-accent);
+  border-color: var(--blueprint-accent);
+}
+
+.error-badge {
+  color: var(--blueprint-error);
+  border-color: var(--blueprint-error);
+}
+
+.collision-badge {
+  background: var(--blueprint-accent);
+  color: var(--blueprint-bg);
+  border-color: var(--blueprint-accent);
+  font-weight: 700;
+  animation: blink 1s ease-in-out 3;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.message-content {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.message.intro .message-content {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.command-display {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 0.75rem;
+  background: rgba(30, 136, 229, 0.1);
+  border: 1px solid rgba(30, 136, 229, 0.3);
+  font-family: var(--font-mono);
+}
+
+.command-label {
+  font-size: 0.85rem;
+  color: var(--blueprint-text);
+  opacity: 0.8;
+}
+
+.command-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--blueprint-highlight);
+}
+
+.command-value.direction {
+  text-transform: uppercase;
+}
+
+.command-value.distance {
+  color: var(--blueprint-accent);
+}
+
+.error-content {
+  color: var(--blueprint-error);
+  font-family: var(--font-mono);
+}
+
+.collision-content {
+  font-family: var(--font-mono);
+  color: var(--blueprint-accent);
+  font-weight: 700;
+}
+
+.collision-content pre {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.8;
+}

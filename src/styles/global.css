@@ -1,0 +1,211 @@
+/* 工业蓝图风格 - 独特的视觉设计 */
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Courier+Prime:wght@400;700&display=swap');
+
+:root {
+  /* 蓝图配色 */
+  --blueprint-bg: #0a1929;
+  --blueprint-paper: #132f4c;
+  --blueprint-line: #1e88e5;
+  --blueprint-grid: #1565c0;
+  --blueprint-text: #90caf9;
+  --blueprint-highlight: #42a5f5;
+  --blueprint-accent: #ffa726;
+  --blueprint-success: #66bb6a;
+  --blueprint-error: #ef5350;
+
+  /* 字体 */
+  --font-display: 'Orbitron', monospace;
+  --font-mono: 'Courier Prime', monospace;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-mono);
+  background: var(--blueprint-bg);
+  color: var(--blueprint-text);
+  overflow: hidden;
+  line-height: 1.6;
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+}
+
+/* 蓝图网格背景 */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image:
+    linear-gradient(var(--blueprint-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--blueprint-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 按钮样式 */
+button {
+  font-family: var(--font-display);
+  background: transparent;
+  border: 2px solid var(--blueprint-line);
+  color: var(--blueprint-text);
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: var(--blueprint-line);
+  transition: left 0.3s ease;
+  z-index: -1;
+}
+
+button:hover::before {
+  left: 0;
+}
+
+button:hover {
+  color: var(--blueprint-bg);
+  border-color: var(--blueprint-highlight);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button:disabled:hover::before {
+  left: -100%;
+}
+
+button:disabled:hover {
+  color: var(--blueprint-text);
+}
+
+/* 输入框样式 */
+input, select {
+  font-family: var(--font-mono);
+  background: var(--blueprint-paper);
+  border: 1px solid var(--blueprint-line);
+  color: var(--blueprint-text);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--blueprint-highlight);
+  box-shadow: 0 0 10px rgba(30, 136, 229, 0.3);
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--blueprint-paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--blueprint-line);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--blueprint-highlight);
+}
+
+/* 动画 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes drawLine {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 工具提示 */
+.tooltip {
+  position: relative;
+}
+
+.tooltip::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--blueprint-paper);
+  border: 1px solid var(--blueprint-line);
+  padding: 0.5rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  margin-bottom: 5px;
+}
+
+.tooltip:hover::after {
+  opacity: 1;
+}

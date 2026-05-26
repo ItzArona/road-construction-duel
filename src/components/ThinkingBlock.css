@@ -1,0 +1,51 @@
+.thinking-block {
+  margin: 0.5rem 0;
+  border-left: 3px solid var(--blueprint-accent);
+  padding-left: 0.75rem;
+}
+
+.thinking-toggle {
+  background: transparent;
+  border: none;
+  color: var(--blueprint-accent);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.thinking-toggle:hover {
+  color: var(--blueprint-highlight);
+}
+
+.thinking-toggle::before {
+  display: none;
+}
+
+.thinking-icon {
+  font-size: 0.7rem;
+  transition: transform 0.2s ease;
+}
+
+.thinking-label {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.thinking-content {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  background: rgba(255, 167, 38, 0.1);
+  border: 1px solid rgba(255, 167, 38, 0.3);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  animation: fadeIn 0.3s ease;
+  max-height: 300px;
+  overflow-y: auto;
+}
