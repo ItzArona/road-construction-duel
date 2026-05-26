@@ -12,8 +12,11 @@ export default function SettingsPanel({ onClose }) {
   const [partyBConfig, setPartyBConfig] = useState(state.partyBConfig);
 
   const handleSave = () => {
+    // 验证并限制maxSteps
+    const validatedMaxSteps = Math.max(1, Math.min(100, Math.floor(maxSteps) || 10));
+
     dispatch({ type: 'SET_MODE', payload: mode });
-    dispatch({ type: 'SET_MAX_STEPS', payload: maxSteps });
+    dispatch({ type: 'SET_MAX_STEPS', payload: validatedMaxSteps });
     dispatch({ type: 'SET_PARTY_CONFIG', payload: { party: 'A', config: partyAConfig } });
     dispatch({ type: 'SET_PARTY_CONFIG', payload: { party: 'B', config: partyBConfig } });
     onClose();

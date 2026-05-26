@@ -135,9 +135,8 @@ async function callOpenAIFormat(config, messages, onChunk) {
       signal: controller.signal
     });
 
-    clearTimeout(timeoutId);
-
     if (!response.ok) {
+      clearTimeout(timeoutId);
       throw new Error(`API 请求失败: ${response.status} ${response.statusText}`);
     }
 
@@ -183,6 +182,7 @@ async function callOpenAIFormat(config, messages, onChunk) {
     }
   }
 
+  clearTimeout(timeoutId);
   return { content: fullContent, reasoning: fullReasoning };
   } catch (error) {
     if (error.name === 'AbortError') {
@@ -210,14 +210,23 @@ async function callAnthropicFormat(config, messages, onChunk) {
   if (config.thinkingBudget) {
     const budget = config.thinkingBudget.trim();
     if (budget) {
-      // Anthropic使用thinking字段
+      // Anthropic的extended thinking配置
+      // 支持数字token预算或模式字符串
       if (/^-?\d+$/.test(budget)) {
         const num = parseInt(budget);
-        if (num >= -1 && num <= 32000) {
-          requestBody.thinking = { type: 'enabled', budget: num };
+        if (num >= 1 && num <= 10000) {
+          // 数字预算：指定thinking token数量
+          requestBody.thinking = {
+            type: 'enabled',
+            budget: num
+          };
         }
       } else if (['low', 'medium', 'high'].includes(budget.toLowerCase())) {
-        requestBody.thinking = { type: 'enabled', budget: budget.toLowerCase() };
+        // 模式字符串：使用预设级别
+        requestBody.thinking = {
+          type: 'enabled',
+          budget: budget.toLowerCase()
+        };
       }
     }
   }
@@ -238,9 +247,8 @@ async function callAnthropicFormat(config, messages, onChunk) {
       signal: controller.signal
     });
 
-    clearTimeout(timeoutId);
-
     if (!response.ok) {
+      clearTimeout(timeoutId);
       throw new Error(`API 请求失败: ${response.status} ${response.statusText}`);
     }
 
@@ -278,6 +286,7 @@ async function callAnthropicFormat(config, messages, onChunk) {
     }
   }
 
+  clearTimeout(timeoutId);
   return fullContent;
   } catch (error) {
     if (error.name === 'AbortError') {

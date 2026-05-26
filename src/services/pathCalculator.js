@@ -51,9 +51,10 @@ export function updatePosition(currentPos, direction, distance) {
   }
 
   // 四舍五入到2位小数，避免浮点精度问题
+  // 并强制限制在坐标范围内
   return {
-    x: Math.round(newPos.x * 100) / 100,
-    y: Math.round(newPos.y * 100) / 100
+    x: clampCoordinate(Math.round(newPos.x * 100) / 100),
+    y: clampCoordinate(Math.round(newPos.y * 100) / 100)
   };
 }
 

@@ -5,6 +5,7 @@ import { generateRandomMove, getPreferredDirection } from '../services/randomSer
 import { updatePosition, calculateDeviation, determineWinner } from '../services/pathCalculator';
 import { generateSystemPrompt, generatePositionUpdate } from '../utils/systemPrompt';
 import { checkCollision, generateCollisionMessage } from '../utils/collisionDetector';
+import { saveHistory } from '../services/historyService';
 
 const PROJECT_TYPES = ['矿道', '桥', '公路', '隧道', '铁路', '运河'];
 
@@ -269,6 +270,26 @@ export function useRoadBuilder() {
         partyBEndPos: partyBPos
       }
     });
+
+    // 自动保存历史记录
+    const record = {
+      timestamp: Date.now(),
+      mode: currentMode,
+      maxSteps: currentMaxSteps,
+      projectType,
+      paths: {
+        A: state.paths.A,
+        B: state.paths.B
+      },
+      messages: state.messages,
+      result: {
+        deviation,
+        winner,
+        partyAEndPos: partyAPos,
+        partyBEndPos: partyBPos
+      }
+    };
+    saveHistory(record);
   };
 
   return {
