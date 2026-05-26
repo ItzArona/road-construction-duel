@@ -108,7 +108,7 @@ export default function SettingsPanel({ onClose }) {
                     type="text"
                     placeholder={
                       partyAConfig.apiType === 'anthropic'
-                        ? "留空/数字(1-10000)/模式(low/medium/high)"
+                        ? "留空或数字(1024-10000)"
                         : "留空/数字(-1到32000)/模式(low/medium/high/xhigh)"
                     }
                     value={partyAConfig.thinkingBudget || ''}
@@ -116,7 +116,7 @@ export default function SettingsPanel({ onClose }) {
                   />
                   <small className="form-hint">
                     {partyAConfig.apiType === 'anthropic'
-                      ? "Anthropic: 数字(1-10000)或模式(low/medium/high)"
+                      ? "Anthropic: 仅支持数字(1024-10000)，会自动调整max_tokens"
                       : "OpenAI: 数字(-1到32000)或模式(low/medium/high/xhigh)"}
                   </small>
                 </div>
@@ -172,7 +172,7 @@ export default function SettingsPanel({ onClose }) {
                     type="text"
                     placeholder={
                       partyBConfig.apiType === 'anthropic'
-                        ? "留空/数字(1-10000)/模式(low/medium/high)"
+                        ? "留空或数字(1024-10000)"
                         : "留空/数字(-1到32000)/模式(low/medium/high/xhigh)"
                     }
                     value={partyBConfig.thinkingBudget || ''}
@@ -180,7 +180,7 @@ export default function SettingsPanel({ onClose }) {
                   />
                   <small className="form-hint">
                     {partyBConfig.apiType === 'anthropic'
-                      ? "Anthropic: 数字(1-10000)或模式(low/medium/high)"
+                      ? "Anthropic: 仅支持数字(1024-10000)，会自动调整max_tokens"
                       : "OpenAI: 数字(-1到32000)或模式(low/medium/high/xhigh)"}
                   </small>
                 </div>

@@ -53,11 +53,11 @@ export function useRoadBuilder() {
 
     // 开始执行步骤
     setTimeout(() => {
-      executeSteps(projectType, currentMode, currentMaxSteps, currentPartyAConfig, currentPartyBConfig);
+      executeSteps(projectType, currentMode, currentMaxSteps, currentPartyAConfig, currentPartyBConfig, initialMessages);
     }, 1000);
   }, [state.mode, state.maxSteps, state.partyAConfig, state.partyBConfig, dispatch]);
 
-  const executeSteps = async (projectType, mode, maxSteps, partyAConfig, partyBConfig) => {
+  const executeSteps = async (projectType, mode, maxSteps, partyAConfig, partyBConfig, initialMessages) => {
     // 初始化对话历史
     const partyAHistory = [
       { role: 'system', content: generateSystemPrompt('A', projectType) }
@@ -72,7 +72,8 @@ export function useRoadBuilder() {
     // 累积路径用于保存历史
     const partyAPathAccumulator = [{ x: 0, y: 0 }];
     const partyBPathAccumulator = [{ x: 0, y: 0 }];
-    const messagesAccumulator = [];
+    // 初始化消息累积器，包含初始消息
+    const messagesAccumulator = [...initialMessages];
 
     const executeMove = async (party, currentPos, history, stepCount) => {
       const config = party === 'A' ? partyAConfig : partyBConfig;

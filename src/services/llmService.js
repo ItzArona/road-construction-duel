@@ -211,23 +211,21 @@ async function callAnthropicFormat(config, messages, onChunk) {
     const budget = config.thinkingBudget.trim();
     if (budget) {
       // Anthropic的extended thinking配置
-      // 支持数字token预算或模式字符串
-      if (/^-?\d+$/.test(budget)) {
+      // 只支持数字token预算，必须小于max_tokens
+      if (/^\d+$/.test(budget)) {
         const num = parseInt(budget);
-        if (num >= 1 && num <= 10000) {
-          // 数字预算：指定thinking token数量
+        if (num >= 1024 && num <= 10000) {
+          // 确保budget_tokens小于max_tokens
+          const maxTokens = Math.max(num + 1024, 4096);
+          requestBody.max_tokens = maxTokens;
           requestBody.thinking = {
             type: 'enabled',
-            budget: num
+            budget_tokens: num
           };
         }
-      } else if (['low', 'medium', 'high'].includes(budget.toLowerCase())) {
-        // 模式字符串：使用预设级别
-        requestBody.thinking = {
-          type: 'enabled',
-          budget: budget.toLowerCase()
-        };
       }
+      // 注意：Anthropic不支持字符串模式（low/medium/high）
+      // 这些模式仅适用于OpenAI格式
     }
   }
 
