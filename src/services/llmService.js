@@ -254,6 +254,7 @@ async function callAnthropicFormat(config, messages, onChunk) {
   const decoder = new TextDecoder();
   let buffer = '';
   let fullContent = '';
+  let fullThinking = '';
 
   while (true) {
     const { done, value } = await reader.read();
@@ -271,10 +272,17 @@ async function callAnthropicFormat(config, messages, onChunk) {
           const parsed = JSON.parse(data);
 
           if (parsed.type === 'content_block_delta') {
+            // 处理文本内容
             const content = parsed.delta?.text || '';
             if (content) {
               fullContent += content;
               onChunk?.(content);
+            }
+
+            // 处理thinking内容
+            const thinking = parsed.delta?.thinking || '';
+            if (thinking) {
+              fullThinking += thinking;
             }
           }
         } catch (e) {
@@ -285,7 +293,7 @@ async function callAnthropicFormat(config, messages, onChunk) {
   }
 
   clearTimeout(timeoutId);
-  return fullContent;
+  return { content: fullContent, reasoning: fullThinking };
   } catch (error) {
     if (error.name === 'AbortError') {
       throw new Error('API 请求超时（60秒）');
@@ -308,11 +316,11 @@ export async function callLLM(config, messages, onChunk) {
   // 处理返回结果
   let fullContent, reasoning;
   if (typeof result === 'string') {
-    // Anthropic返回字符串
+    // 旧版本或无thinking的响应返回字符串
     fullContent = result;
     reasoning = null;
   } else {
-    // OpenAI返回对象
+    // 带thinking的响应返回对象 { content, reasoning }
     fullContent = result.content;
     reasoning = result.reasoning;
   }
